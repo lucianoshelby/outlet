@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Minhas Reservas{% endblock %}
+
+{% block content %}
+<style>
+    /* Você pode reutilizar os estilos de tabela da página admin_produtos.html */
+    .container { max-width: 1200px; margin: 20px auto; background-color: #fff; padding: 30px; border-radius: 8px; }
+    .product-table { width: 100%; border-collapse: collapse; }
+    /* ... etc ... */
+    .btn-vender { color: #28a745; }
+    .btn-cancelar { color: #dc3545; }
+</style>
+
+<div class="container">
+    <h1>Minhas Reservas Ativas</h1>
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>OS</th>
+                <th>Preço (R$)</th>
+                <th>Reserva Expira em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="reservas-table-body">
+            {% for produto in produtos %}
+            <tr>
+                <td>{{ produto.nome_comercial }}</td>
+                <td>{{ produto.os }}</td>
+                <td>{{ "%.2f"|format(produto.preco|float) }}</td>
+                <td>{{ produto.reserva_expira_em.strftime('%d/%m/%Y %H:%M') if produto.reserva_expira_em else 'N/A' }}</td>
+                <td class="actions">
+                    <button class="btn-vender" data-id="{{ produto.id }}" title="Registrar Venda">
+                        <i class="fa-solid fa-dollar-sign"></i> Registrar Venda
+                    </button>
+                    <button class="btn-cancelar" data-id="{{ produto.id }}" title="Cancelar Reserva">
+                        <i class="fa-solid fa-times-circle"></i> Cancelar
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;">Você não possui produtos reservados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+// Lógica para os botões de ação
+document.getElementById('reservas-table-body').addEventListener('click', function(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+
+    const productId = button.dataset.id;
+    let apiUrl = '';
+    let confirmMessage = '';
+
+    if (button.classList.contains('btn-vender')) {
+        apiUrl = `/api/produtos/${productId}/vender`;
+        confirmMessage = 'Confirmar o registro da venda deste produto?';
+    } else if (button.classList.contains('btn-cancelar')) {
+        apiUrl = `/api/produtos/${productId}/cancelar-reserva`; // Precisamos criar esta API
+        confirmMessage = 'Tem certeza que deseja cancelar esta reserva?';
+    } else {
+        return;
+    }
+
+    if (confirm(confirmMessage)) {
+        fetch(apiUrl, { method: 'POST' })
+            .then(response => response.json().then(data => ({ok: response.ok, data})))
+            .then(({ok, data}) => {
+                alert(data.mensagem || data.erro);
+                if (ok) window.location.reload();
+            })
+            .catch(error => alert('Ocorreu um erro: ' + error));
+    }
+});
+</script>
+{% endblock %}

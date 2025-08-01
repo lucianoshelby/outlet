@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Catálogo de Produtos - Outlet{% endblock %}
+
+{% block content %}
+<style>
+    /* Estilos específicos para esta página */
+    :root {
+        --cor-destaque: #1428a0; --cor-fundo: #f5f5f7; --cor-card: #ffffff;
+        --cor-texto: #1d1d1f; --borda-radius: 12px; --cor-sucesso: #28a745;
+        --cor-erro: #dc3545; --cor-aviso: #ffc107; --sombra-card: 0 4px 12px rgba(0,0,0,0.08);
+        --cor-texto-secundario: #6e6e73;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    
+    /* Barra de Filtros */
+    .filter-bar { 
+        background-color: var(--cor-card); padding: 20px; margin-bottom: 30px; 
+        border-radius: var(--borda-radius); box-shadow: var(--sombra-card); 
+        display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; 
+    }
+    .filter-bar .form-group { flex: 1 1 180px; }
+    .filter-bar label { font-size: 0.8em; font-weight: 500; color: var(--cor-texto-secundario); display: block; margin-bottom: 5px; }
+    .filter-bar select, .filter-bar button { 
+        width: 100%; padding: 10px; border-radius: 8px; 
+        border: 1px solid #ddd; font-size: 1em; background-color: #fff;
+    }
+    .filter-bar button { 
+        background-color: var(--cor-destaque); color: #fff; cursor: pointer; 
+        border: none; font-weight: 500; flex: 0 1 120px;
+    }
+    .filter-bar .clear-link { 
+        flex: 0 1 auto; margin-bottom: 10px;
+        color: var(--cor-texto-secundario); text-decoration: none; font-size: 0.9em; 
+    }
+
+    /* Grade de Produtos */
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+    .product-card { 
+        background-color: var(--cor-card); border-radius: var(--borda-radius); 
+        overflow: hidden; box-shadow: var(--sombra-card); 
+        display: flex; flex-direction: column; transition: transform 0.2s ease-in-out;
+    }
+    .product-card:hover { transform: translateY(-5px); }
+    .product-image { width: 100%; height: 220px; object-fit: cover; background-color: #eee; }
+    .product-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+    .product-name { font-size: 1.2em; font-weight: 700; margin-bottom: 10px; color: var(--cor-texto); }
+    .product-specs { font-size: 0.9em; color: var(--cor-texto-secundario); margin-bottom: 15px; }
+    .product-status { margin-bottom: 15px; }
+    .product-price { font-size: 1.5em; font-weight: 700; color: var(--cor-destaque); margin-top: auto; margin-bottom: 15px; }
+    .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; color: #fff; }
+    .status-disponivel { background-color: var(--cor-sucesso); }
+    .status-reservado { background-color: var(--cor-aviso); color: var(--cor-texto); }
+    .action-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background-color: var(--cor-destaque); color: #fff; font-size: 1em; font-weight: 700; cursor: pointer; }
+    .action-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+</style>
+
+<div class="container">
+    <h1>Catálogo de Produtos</h1>
+
+    <form class="filter-bar" method="GET" action="{{ url_for('pagina_catalogo') }}">
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="">Todos</option>
+                <option value="disponivel" {% if filtros_selecionados.status == 'disponivel' %}selected{% endif %}>Disponível</option>
+                <option value="reservado" {% if filtros_selecionados.status == 'reservado' %}selected{% endif %}>Reservado</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="categoria_id">Categoria</label>
+            <select name="categoria_id" id="categoria_id">
+                <option value="">Todas</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if filtros_selecionados.categoria_id == cat.id %}selected{% endif %}>{{ cat.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="memoria_ram">Memória RAM</label>
+            <select name="memoria_ram" id="memoria_ram">
+                <option value="">Todas</option>
+                {% for ram in opcoes_filtro.memoria_ram %}
+                <option value="{{ ram }}" {% if filtros_selecionados.memoria_ram == ram %}selected{% endif %}>{{ ram }}GB</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="memoria_interna">Memória Interna</label>
+            <select name="memoria_interna" id="memoria_interna">
+                <option value="">Todas</option>
+                {% for interna in opcoes_filtro.memoria_interna %}
+                <option value="{{ interna }}" {% if filtros_selecionados.memoria_interna == interna %}selected{% endif %}>{{ interna }}GB</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit">Filtrar</button>
+        <a href="{{ url_for('pagina_catalogo') }}" class="clear-link">Limpar</a>
+    </form>
+
+    <section class="product-grid" id="product-grid">
+        {% for produto in produtos %}
+        <a href="{{ url_for('pagina_detalhe_produto', id_produto=produto.id) }}" style="text-decoration: none; color: inherit;">
+        <div class="product-card" id="produto-{{ produto.id }}">
+            <img src="{{ url_for('servir_arquivo_upload', filename=produto.imagem_capa) if produto.imagem_capa else '' }}" alt="{{ produto.nome_comercial }}" class="product-image">
+            <div class="product-info">
+                <h3 class="product-name">{{ produto.nome_comercial }}</h3>
+                <p class="product-specs">{{ produto.memoria_interna }}GB | {{ produto.memoria_ram }}GB</p>
+                
+                <div class="product-status">
+                    {% if produto.status == 'disponivel' %}
+                        <span class="status-badge status-disponivel">Disponível</span>
+                    {% elif produto.status == 'reservado' %}
+                        <span class="status-badge status-reservado">
+                            Reservado {% if produto.reservado_por_id == current_user.id %} (por você){% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                </a>
+                
+                <div class="product-price">R$ {{ "%.2f"|format(produto.preco|float) }}</div>
+                
+                {% if produto.status == 'disponivel' %}
+                    <button class="action-btn btn-reservar" data-id="{{ produto.id }}">Reservar</button>
+                {% else %}
+                    <button class="action-btn" disabled>Indisponível</button>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p>Nenhum produto encontrado com os filtros selecionados.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<script>
+document.getElementById('product-grid').addEventListener('click', function(event) {
+    const target = event.target;
+    if (target.classList.contains('btn-reservar')) {
+        const productId = target.dataset.id;
+        
+        if (confirm(`Deseja realmente reservar o produto?`)) {
+            fetch(`/api/produtos/${productId}/reservar`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.erro) });
+                }
+                return response.json();
+            })
+            .then(data => {
+                alert(data.mensagem);
+                window.location.reload();
+            })
+            .catch(error => {
+                console.error('Erro ao reservar:', error);
+                alert(`Não foi possível reservar: ${error.message}`);
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}{{ produto.nome_comercial }}{% endblock %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .product-detail-layout { display: grid; grid-template-columns: 1fr; gap: 40px; background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        @media (min-width: 768px) {
+            .product-detail-layout { grid-template-columns: 1.2fr 1fr; }
+        }
+        
+        /* Galeria de Imagens */
+        .gallery { display: flex; flex-direction: column; gap: 10px; }
+        .main-image img { width: 100%; border-radius: 12px; cursor: zoom-in; }
+        .thumbnails { display: flex; gap: 10px; flex-wrap: wrap; }
+        .thumbnails img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.3s; }
+        .thumbnails img.active { border-color: #1428a0; }
+
+        /* Detalhes do Produto */
+        .details .os { color: #6e6e73; font-size: 0.9em; }
+        .details h1 { font-size: 2.2em; margin-bottom: 15px; }
+        .details .price { font-size: 2.5em; font-weight: 700; color: #1428a0; margin-bottom: 20px; }
+        .spec-list { list-style: none; padding: 0; margin: 20px 0; border-top: 1px solid #ddd; }
+        .spec-list li { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ddd; }
+        .spec-list li span:first-child { font-weight: 500; color: #6e6e73; }
+        .details .description { margin-top: 20px; line-height: 1.7; }
+        .action-box { margin-top: 20px; padding: 20px; background-color: #f5f5f7; border-radius: 8px; }
+        .action-btn { width: 100%; padding: 14px; border-radius: 8px; border: none; font-size: 1.1em; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+        .btn-reservar { background-color: #1428a0; color: #fff; }
+        .btn-vender { background-color: #28a745; color: #fff; }
+        .btn-cancelar { background-color: transparent; color: #dc3545; border: 2px solid #dc3545; }
+        .status-box { text-align: center; padding: 14px; border-radius: 8px; font-weight: 700; }
+        .status-reservado-outro { background-color: #ffc107; color: #333; }
+        .status-vendido { background-color: #6c757d; color: #fff; }
+
+        /* Estilos para o Modal Swiper */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay .swiper { width: 90%; height: 90%; }
+        .modal-overlay .swiper-slide { display: flex; justify-content: center; align-items: center; }
+        .modal-overlay .swiper-slide img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .modal-overlay .swiper-button-next, .modal-overlay .swiper-button-prev { color: white; }
+        .modal-overlay .close-modal-btn {
+            position: absolute; top: 15px; right: 25px; font-size: 40px; color: white;
+            cursor: pointer; z-index: 1010; background: none; border: none; line-height: 1;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div id="image-modal" class="modal-overlay">
+    <button id="close-modal-btn">&times;</button>
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            </div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="product-detail-layout">
+        <div class="gallery" data-images='{{ imagens_urls | tojson }}'>
+            <div class="main-image">
+                <img id="main-product-image" src="{{ url_for('servir_arquivo_upload', filename=imagens[0].url_imagem) if imagens else '' }}" alt="Imagem Principal">
+            </div>
+            <div class="thumbnails" id="thumbnail-container">
+                {% for imagem in imagens %}
+                <img src="{{ url_for('servir_arquivo_upload', filename=imagem.url_imagem) }}" alt="Miniatura {{ loop.index }}" class="thumbnail-img {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}">
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="details" id="details-box">
+            <p class="os">OS: {{ produto.os }}</p>
+            <h1>{{ produto.nome_comercial }}</h1>
+            <p class="price">R$ {{ "%.2f"|format(produto.preco|float) }}</p>
+            
+            <div class="action-box">
+                {% if produto.status == 'disponivel' %}
+                    <button class="action-btn btn-reservar" data-id="{{ produto.id }}">Reservar Produto</button>
+                {% elif produto.status == 'reservado' %}
+                    {% if produto.reservado_por_id == current_user.id %}
+                        <p style="text-align: center; font-weight: 500; margin-bottom: 15px;">Este produto está reservado por você.</p>
+                        <button class="action-btn btn-vender" data-id="{{ produto.id }}">Registrar Venda</button>
+                        <button class="action-btn btn-cancelar" data-id="{{ produto.id }}">Cancelar Reserva</button>
+                    {% else %}
+                        <div class="status-box status-reservado-outro">Produto reservado por outro vendedor.</div>
+                    {% endif %}
+                {% elif produto.status == 'vendido' %}
+                    <div class="status-box status-vendido">Este produto já foi vendido.</div>
+                {% endif %}
+            </div>
+            
+            <ul class="spec-list">
+                <li><span>Categoria</span> <span>{{ produto.nome_categoria }}</span></li>
+                <li><span>Cor</span> <span>{{ produto.cor }}</span></li>
+                <li><span>Memória RAM</span> <span>{{ produto.memoria_ram }}GB</span></li>
+                <li><span>Memória Interna</span> <span>{{ produto.memoria_interna }}GB</span></li>
+                <li><span>Modelo</span> <span>{{ produto.modelo_simples }}</span></li>
+                <li><span>SKU</span> <span>{{ produto.sku }}</span></li>
+            </ul>
+
+            <h3>Descrição</h3>
+            <p class="description">{{ produto.descricao | nl2br }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Lógica da Galeria de Imagens e Modal Swiper ---
+        const mainImage = document.getElementById('main-product-image');
+        const thumbnails = document.getElementById('thumbnail-container');
+        const imageModal = document.getElementById('image-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const swiperContainer = imageModal.querySelector('.swiper');
+        const swiperWrapper = swiperContainer.querySelector('.swiper-wrapper');
+        const galleryContainer = document.querySelector('.gallery');
+        let swiperInstance = null;
+        
+        const productImages = galleryContainer ? JSON.parse(galleryContainer.dataset.images) : [];
+
+        if (thumbnails) {
+            thumbnails.addEventListener('click', function(event) {
+                if (event.target.tagName === 'IMG') {
+                    mainImage.src = event.target.src;
+                    thumbnails.querySelectorAll('img').forEach(img => img.classList.remove('active'));
+                    event.target.classList.add('active');
+                }
+            });
+        }
+        
+        if (mainImage) {
+            mainImage.addEventListener('click', function() {
+                const activeThumbnail = thumbnails.querySelector('img.active');
+                const startIndex = activeThumbnail ? parseInt(activeThumbnail.dataset.index) : 0;
+                openImageModal(startIndex);
+            });
+        }
+
+        function openImageModal(index) {
+            swiperWrapper.innerHTML = '';
+            productImages.forEach(imageUrl => {
+                swiperWrapper.innerHTML += `<div class="swiper-slide"><img src="${imageUrl}"></div>`;
+            });
+            imageModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+
+            swiperInstance = new Swiper(swiperContainer, {
+                loop: true,
+                initialSlide: index,
+                navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+            });
+        }
+
+        function closeImageModal() {
+            imageModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            if (swiperInstance) {
+                swiperInstance.destroy(true, true);
+                swiperInstance = null;
+            }
+        }
+        
+        if(closeModalBtn) closeModalBtn.addEventListener('click', closeImageModal);
+        if(imageModal) imageModal.addEventListener('click', (event) => {
+            if (event.target === imageModal) {
+                closeImageModal();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && imageModal.style.display !== 'none') {
+                closeImageModal();
+            }
+        });
+
+        // --- Lógica para os Botões de Ação ---
+        const detailsBox = document.getElementById('details-box');
+        if(detailsBox) {
+            detailsBox.addEventListener('click', function(event){
+                const button = event.target.closest('button.action-btn');
+                if (!button) return;
+
+                const productId = button.dataset.id;
+                let apiUrl = '';
+                let confirmMessage = '';
+
+                if (button.classList.contains('btn-reservar')) {
+                    apiUrl = `/api/produtos/${productId}/reservar`;
+                    confirmMessage = 'Deseja realmente reservar este produto?';
+                } else if (button.classList.contains('btn-vender')) {
+                    apiUrl = `/api/produtos/${productId}/vender`;
+                    confirmMessage = 'Confirmar o registro da venda deste produto?';
+                } else if (button.classList.contains('btn-cancelar')) {
+                    apiUrl = `/api/produtos/${productId}/cancelar-reserva`;
+                    confirmMessage = 'Tem certeza que deseja cancelar esta reserva?';
+                } else {
+                    return;
+                }
+
+                if (confirm(confirmMessage)) {
+                    fetch(apiUrl, { method: 'POST' })
+                        .then(response => response.json().then(data => ({ok: response.ok, data})))
+                        .then(({ok, data}) => {
+                            alert(data.mensagem || data.erro);
+                            if (ok) window.location.reload();
+                        })
+                        .catch(error => alert('Ocorreu um erro: ' + error));
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

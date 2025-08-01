@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Cadastrar Novo Produto</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* CSS continua exatamente o mesmo da versão anterior */
+        :root {
+            --cor-destaque: #1428a0; --cor-fundo: #f5f5f7;
+            --cor-card: #ffffff; --cor-texto: #1d1d1f;
+            --cor-texto-secundario: #6e6e73; --borda-radius: 8px;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--cor-fundo); margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 20px auto; background-color: var(--cor-card); padding: 30px 40px; border-radius: var(--borda-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        h1 { text-align: center; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--cor-texto-secundario); }
+        input[type="text"], input[type="number"], input[type="file"], select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: var(--borda-radius); font-size: 1em;
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        textarea { min-height: 100px; resize: vertical; }
+        .action-button { width: 100%; padding: 15px; color: white; border: none; border-radius: var(--borda-radius); font-size: 1.1em; font-weight: 700; cursor: pointer; }
+        .submit-btn { background-color: var(--cor-destaque); }
+        .add-image-btn { background-color: #6c757d; }
+        #previews { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px; border: 1px solid #ddd; padding: 10px; border-radius: var(--borda-radius); min-height: 120px; }
+        .preview-item { position: relative; border: 3px solid transparent; border-radius: 8px; padding: 5px; }
+        .preview-item img { width: 100px; height: 100px; object-fit: cover; border-radius: 4px; display: block; }
+        .preview-item input[type="radio"] { position: absolute; top: 12px; left: 12px; width: 20px; height: 20px; cursor: pointer; }
+        .preview-item.capa-selecionada { border-color: var(--cor-destaque); }
+        .remove-btn { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; background-color: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cadastrar Novo Produto</h1>
+        <form id="product-form">
+            <div class="form-group">
+                <label for="nome_comercial">Nome Comercial</label>
+                <input type="text" id="nome_comercial" name="nome_comercial" required>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="os">OS (ID do Sistema)</label>
+                    <input type="text" id="os" name="os" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoria_id">Categoria</label>
+                    <select id="categoria_id" name="categoria_id" required>
+                        <option value="">Carregando categorias...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="modelo_simples">Modelo Simples (ex: SM-G998B)</label>
+                    <input type="text" id="modelo_simples" name="modelo_simples">
+                </div>
+                <div class="form-group">
+                    <label for="sku">Modelo Completo (SKU)</label>
+                    <input type="text" id="sku" name="sku">
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="memoria_interna">Memória Interna (ex: 256GB)</label>
+                    <input type="text" id="memoria_interna" name="memoria_interna">
+                </div>
+                <div class="form-group">
+                    <label for="memoria_ram">Memória RAM (ex: 8GB)</label>
+                    <input type="text" id="memoria_ram" name="memoria_ram">
+                </div>
+            </div>
+
+             <div class="form-grid">
+                <div class="form-group">
+                    <label for="cor">Cor</label>
+                    <input type="text" id="cor" name="cor">
+                </div>
+                <div class="form-group">
+                    <label for="preco">Preço (R$)</label>
+                    <input type="number" step="0.01" id="preco" name="preco" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="descricao">Descrição do Produto</label>
+                <textarea id="descricao" name="descricao"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="image-upload-btn">Fotos do Produto</label>
+                <input type="file" id="image-input" multiple accept="image/png, image/jpeg" style="display: none;">
+                <button type="button" onclick="document.getElementById('image-input').click();" class="action-button add-image-btn">
+                    <i class="fa-solid fa-plus"></i> Adicionar Imagens
+                </button>
+                <div id="previews">
+                    <p style="color: #888; width: 100%; text-align: center;">Clique em "Adicionar Imagens" para começar.</p>
+                </div>
+            </div>
+            <button type="submit" class="action-button submit-btn">Salvar Produto</button>
+        </form>
+    </div>
+
+    <script>
+        // O JavaScript continua o mesmo, pois `new FormData(form)`
+        // automaticamente coleta todos os campos com um atributo `name` no formulário.
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('product-form');
+            const imageInput = document.getElementById('image-input');
+            const previewsContainer = document.getElementById('previews');
+            const categoriaSelect = document.getElementById('categoria_id');
+
+            let arquivosParaUpload = [];
+
+            function renderizarPreviews() {
+                previewsContainer.innerHTML = ''; 
+                if (arquivosParaUpload.length === 0) {
+                    previewsContainer.innerHTML = '<p style="color: #888; width: 100%; text-align: center;">Nenhuma imagem na fila.</p>';
+                    return;
+                }
+                const capaSelecionadaAtual = document.querySelector('input[name="capa"]:checked')?.value;
+                arquivosParaUpload.forEach((file, index) => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        previewItem.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                    const radio = document.createElement('input');
+                    radio.type = 'radio'; radio.name = 'capa'; radio.value = file.name;
+                    if (capaSelecionadaAtual === file.name || (!capaSelecionadaAtual && index === 0)) {
+                         radio.checked = true;
+                         previewItem.classList.add('capa-selecionada');
+                    }
+                    radio.addEventListener('change', () => {
+                        document.querySelectorAll('.preview-item').forEach(item => item.classList.remove('capa-selecionada'));
+                        previewItem.classList.add('capa-selecionada');
+                    });
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-btn'; removeBtn.innerHTML = '&times;';
+                    removeBtn.type = 'button';
+                    removeBtn.onclick = () => {
+                        arquivosParaUpload.splice(index, 1);
+                        renderizarPreviews();
+                    };
+                    previewItem.appendChild(radio);
+                    previewItem.appendChild(removeBtn);
+                    previewsContainer.appendChild(previewItem);
+                });
+            }
+
+            imageInput.addEventListener('change', () => {
+                const novosArquivos = Array.from(imageInput.files);
+                arquivosParaUpload.push(...novosArquivos);
+                imageInput.value = ''; 
+                renderizarPreviews();
+            });
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const formData = new FormData(form);
+
+                // Adiciona os arquivos do nosso array customizado
+                arquivosParaUpload.forEach(file => {
+                    formData.append('images', file);
+                });
+                
+                // Adiciona o nome do arquivo da capa
+                 const capaRadio = document.querySelector('input[name="capa"]:checked');
+                if (capaRadio) {
+                    formData.append('capa', capaRadio.value);
+                } else if (arquivosParaUpload.length > 0) {
+                    formData.append('capa', arquivosParaUpload[0].name);
+                }
+
+                console.log('--- DADOS PRONTOS PARA SEREM ENVIADOS PELA API ---');
+                for (let [key, value] of formData.entries()) {
+                    if (value instanceof File) {
+                        console.log(`[Arquivo] ${key}: ${value.name}`);
+                    } else {
+                        console.log(`[Texto] ${key}: ${value}`);
+                    }
+                }
+                alert("Formulário completo! Abra o console (F12) para ver a estrutura de dados que seria enviada para o backend.");
+            });
+
+            // popularCategorias();
+        });
+    </script>
+</body>
+</html>

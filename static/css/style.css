@@ -1,0 +1,92 @@
+/* Arquivo: static/css/style.css */
+
+/* --- Variáveis Globais e Reset --- */
+:root {
+    --cor-destaque: #1428a0;
+    --cor-fundo: #f5f5f7;
+    --cor-card: #ffffff;
+    --cor-texto: #1d1d1f;
+    --cor-texto-secundario: #6e6e73;
+    --cor-sucesso: #28a745;
+    --cor-erro: #dc3545;
+    --cor-aviso: #ffc107;
+    --borda-radius: 12px;
+    --sombra-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--cor-fundo);
+    margin: 0;
+    color: var(--cor-texto);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* --- Header e Navegação (do base.html) --- */
+.header {
+    background-color: #fff;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e8e8e8;
+}
+.header .logo { font-size: 1.8em; font-weight: 700; color: #000; text-decoration: none; }
+.header .logo span { color: var(--cor-destaque); }
+.header nav { display: flex; align-items: center; gap: 20px; }
+.header nav a { color: #333; text-decoration: none; font-weight: 500; }
+.header .user-info { display: flex; align-items: center; gap: 15px; }
+
+/* --- Página de Login --- */
+.login-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 40px;
+    background-color: var(--cor-card);
+    border-radius: var(--borda-radius);
+    box-shadow: var(--sombra-card);
+}
+
+/* --- Formulários (Cadastro/Edição) --- */
+.form-container { max-width: 800px; margin: 20px auto; background-color: var(--cor-card); padding: 30px 40px; border-radius: var(--borda-radius); box-shadow: var(--sombra-card); }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--cor-texto-secundario); }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.action-button { width: 100%; padding: 15px; color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: 700; cursor: pointer; }
+.submit-btn { background-color: var(--cor-destaque); }
+.add-image-btn { background-color: #6c757d; }
+
+/* --- Catálogo e Detalhes do Produto --- */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+.product-card { background-color: var(--cor-card); border-radius: var(--borda-radius); overflow: hidden; box-shadow: var(--sombra-card); display: flex; flex-direction: column; }
+.product-image { width: 100%; height: 220px; object-fit: cover; }
+.product-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+.product-name { font-size: 1.2em; font-weight: 700; }
+.product-price { font-size: 1.5em; font-weight: 700; color: var(--cor-destaque); margin-top: auto; }
+.status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; color: #fff; }
+.status-disponivel { background-color: var(--cor-sucesso); }
+.status-reservado { background-color: var(--cor-aviso); color: var(--cor-texto); }
+.status-vendido { background-color: #6c757d; }
+.action-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+.action-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+/* --- Página de Detalhes --- */
+.product-detail-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }
+.gallery .main-image img { width: 100%; border-radius: 12px; cursor: zoom-in; }
+.thumbnails { display: flex; gap: 10px; flex-wrap: wrap; }
+.thumbnails img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+.thumbnails img.active { border-color: var(--cor-destaque); }
+
+/* --- Galeria Swiper Modal --- */
+.swiper-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); z-index: 1000; }
+.swiper-modal .swiper-slide { display: flex; justify-content: center; align-items: center; }
+.swiper-modal img { max-width: 90%; max-height: 80vh; object-fit: contain; }
+.swiper-modal .swiper-button-next, .swiper-modal .swiper-button-prev { color: white; }
+.swiper-modal .close-modal-btn { position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; z-index: 10; background: none; border: none; }
